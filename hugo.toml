@@ -35,6 +35,11 @@ hasCJKLanguage = true
         [markup.goldmark.extensions.passthrough.delimiters]
           block = [['\[', '\]'], ['$$', '$$']]
           inline = [['\(', '\)'], ['$', '$']]
+  [markup.highlight]
+    noClasses = false
+    lineNos = true
+    lineNumbersInTable = true
+    tabWidth = 2
 
 [params]
   description = "Ayami's personal essays & notes"
