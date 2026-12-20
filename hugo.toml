@@ -1,7 +1,6 @@
 baseURL = "https://blog.shira-aya.top/"
 locale = "zh-CN"
 title = "Ayami Blog"
-theme = "hugo-bearblog"
 enableRobotsTXT = true
 hasCJKLanguage = true
 
