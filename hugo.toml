@@ -44,6 +44,7 @@ hasCJKLanguage = true
 [params]
   description = "Ayami's personal essays & notes"
   title = "Ayami Blog"
+  defaultAuthor = "Ayami"
   dateFormat = "2006-01-02"
   hideMadeWithLine = false
   showReadingTime = true

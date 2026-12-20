@@ -1,16 +1,44 @@
 {{ define "main" }}
 {{ if or (eq .Type "posts") (eq .Type "blog") }}{{ if not .Params.menu }}
 <h1>{{ .Title }}</h1>
-<p>
+{{- $authors := .Params.authors -}}
+{{- if not $authors -}}
+  {{- with .Site.Params.defaultAuthor -}}
+    {{- $authors = slice . -}}
+  {{- end -}}
+{{- else if not (reflect.IsSlice $authors) -}}
+  {{- $authors = slice $authors -}}
+{{- end -}}
+<p class="post-meta">
+  {{- with $authors }}
+  <span>{{ delimit . ", " }}</span><br>
+  {{- end }}
   <i>
-    <time datetime='{{ .Date.Format "2006-01-02" }}'>
-      {{ .Date.Format (default "2006-01-02" .Site.Params.dateFormat) }}
+    <time datetime='{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}'>
+      {{ .Date.Format "2006-01-02 15:04:05" }}
     </time>
     {{- if .Site.Params.showReadingTime }}
-    &middot; {{ .ReadingTime }} min read
+    | ~ {{ .ReadingTime }} min
     {{- end }}
   </i>
+  {{- with .Params.smallnote }}
+  <br><small class="post-smallnote">{{ . | markdownify }}</small>
+  {{- end }}
 </p>
+{{- $tags := .Params.tags | default (slice) -}}
+{{- $keywords := .Keywords | default (slice) -}}
+{{- $allKeywords := union $tags $keywords -}}
+{{- if or .Params.abstract $allKeywords }}
+<section class="post-abstract">
+  {{- with .Params.abstract }}
+  <div class="post-abstract-title">Abstract</div>
+  <p>{{ . | markdownify }}</p>
+  {{- end }}
+  {{- with $allKeywords }}
+  <p class="post-keywords"><strong>Keywords:</strong> {{ delimit . "; " }}</p>
+  {{- end }}
+</section>
+{{- end }}
 {{ end }}{{ end }}
 <content class="{{ if eq .Type "posts" }}article-body{{ end }}">
   {{ .Content }}
