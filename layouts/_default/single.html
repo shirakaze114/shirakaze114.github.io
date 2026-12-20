@@ -1,15 +1,15 @@
 {{ define "main" }}
-{{ if eq .Type "blog" }}{{ if not .Params.menu }}
+{{ if or (eq .Type "posts") (eq .Type "blog") }}{{ if not .Params.menu }}
 <h1>{{ .Title }}</h1>
 <p>
   <i>
     <time datetime='{{ .Date.Format "2006-01-02" }}'>
-      {{ .Date.Format (default "02 Jan, 2006" .Site.Params.dateFormat) }}
+      {{ .Date.Format (default "2006-01-02" .Site.Params.dateFormat) }}
     </time>
   </i>
 </p>
 {{ end }}{{ end }}
-<content>
+<content class="{{ if eq .Type "posts" }}article-body{{ end }}">
   {{ .Content }}
 </content>
 

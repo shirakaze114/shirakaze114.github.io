@@ -1,8 +1,8 @@
 <style>
   :root {
     --width: 720px;
-    --font-main: Verdana, sans-serif;
-    --font-secondary: Verdana, sans-serif;
+    --font-main: "Source Serif 4", Georgia, "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --font-secondary: "Source Serif 4", Georgia, "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
     --font-scale: 1em;
     --background-color: #fff;
     --heading-color: #222;
@@ -81,8 +81,65 @@
     line-height: 1.6;
   }
 
+  /* Academic paper body styling */
+  .article-body {
+    text-align: justify;
+    counter-reset: h2counter;
+  }
+
+  .article-body h2 {
+    counter-reset: h3counter;
+  }
+
+  .article-body h3 {
+    counter-reset: h4counter;
+  }
+
+  .article-body h2::before {
+    counter-increment: h2counter;
+    content: counter(h2counter) ". ";
+  }
+
+  .article-body h3::before {
+    counter-increment: h3counter;
+    content: counter(h2counter) "." counter(h3counter) " ";
+  }
+
+  .article-body h4::before {
+    counter-increment: h4counter;
+    content: counter(h2counter) "." counter(h3counter) "." counter(h4counter) " ";
+  }
+
+  figcaption {
+    text-align: center;
+    font-size: 0.9em;
+    opacity: 0.75;
+    margin-top: 0.4em;
+  }
+
+  /* Academic three-line table (三线表) */
   table {
     width: 100%;
+    border-collapse: collapse;
+    border-top: 1.5px solid var(--heading-color);
+    border-bottom: 1.5px solid var(--heading-color);
+    margin: 1.2em 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead {
+    border-bottom: 1px solid var(--heading-color);
+  }
+
+  th,
+  td {
+    padding: 0.45em 0.7em;
+    text-align: left;
+  }
+
+  th {
+    font-weight: 600;
+    color: var(--heading-color);
   }
 
   hr {
