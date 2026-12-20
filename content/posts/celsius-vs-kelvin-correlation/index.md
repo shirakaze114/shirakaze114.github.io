@@ -28,7 +28,7 @@ keywords:
 
 Thermal monitoring subsystems read graphics die temperature continuously to schedule clock speeds and keep the device within its operating envelope.
 
-On paper, conversions between thermodynamic temperature scales are continuous affine maps. In practice, telemetry pipelines often round values to finite decimal resolution. Here we measure how closely Kelvin readings rounded to $0.1\ \text{K}$ ($T_K$) track continuous Celsius readings ($T_C$) on the same sensor under steady-state light load.
+On paper, conversions between thermodynamic temperature scales are continuous affine maps [1]. In practice, telemetry pipelines often round values to finite decimal resolution [4]. Here we measure how closely Kelvin readings rounded to $0.1\ \text{K}$ ($T_K$) track continuous Celsius readings ($T_C$) on the same sensor under steady-state light load.
 
 We test the null hypothesis
 
@@ -81,6 +81,12 @@ t_k <- round(t_c + 273.15, 1)
 fit <- lm(t_k ~ t_c)
 summary(fit)
 anova(fit)
+confint(fit, level = 0.95)
+
+cor.test(t_c, t_k, method = "pearson")
+cor.test(t_c, t_k, method = "spearman", exact = FALSE)
+cor.test(t_c, t_k, method = "kendall", exact = FALSE)
+shapiro.test(residuals(fit))
 ```
 
 ## Results
@@ -101,7 +107,27 @@ $$
 \widehat{T}_K = 0.9886 \cdot T_C + 273.8471 \qquad (R^2 = 0.9744,\ \text{RMSE} = 0.0296)
 $$
 
-The model explains $97.44\%$ of the variance in $T_K$; the remaining $2.56\%$ is unexplained residual error. At $\alpha = 0.01$, we reject $H_0$ ($F(1,43) = 1639.95$, $p < 0.001$).
+The slope estimate ($\hat{\beta}_1 = 0.9886$, $\text{SE} = 0.0244$) has a $95\%$ confidence interval of $[0.9394, 1.0378]$, and residuals lie in $[-0.0457, 0.0478]\ \text{K}$ (Shapiro–Wilk normality test: $W = 0.9318$, $p = 0.0109 > \alpha = 0.01$). The model explains $97.44\%$ of the variance in $T_K$ (adjusted $R^2 = 0.9739$); the remaining $2.56\%$ is unexplained residual error. At $\alpha = 0.01$, we reject $H_0$ ($F(1,43) = 1639.95$, $p < 0.001$).
+
+### Pearson Correlation
+
+Pearson's product-moment correlation [6] gave $r = 0.9871$ ($t = 40.50$, $\text{df} = 43$, $95\%$ CI $[0.9766, 0.9930]$, $p < 0.001$). In simple linear regression, Pearson's test is mathematically equivalent to the ANOVA $F$-test: $t^2 = 1639.95 = F$ and $r^2 = 0.9744 = R^2$.
+
+### Spearman Rank Correlation
+
+Evaluating monotonic dependence without linearity assumptions, Spearman's rank correlation [7] yielded $\rho = 0.9873$ ($S = 193.07$, $p < 0.001$).
+
+### Kendall's Tau-b
+
+Using pairwise concordance with tie adjustment, Kendall's rank correlation [8] produced $\tau_b = 0.9458$ ($z = 8.4584$, $p < 0.001$).
+
+### Residual Normality Check
+
+The Shapiro–Wilk test [3] applied to the OLS residuals gave $W = 0.9318$ ($p = 0.0109$). At the prespecified threshold of $\alpha = 0.01$, we do not reject normality, though the marginal $p$-value warrants interpreting parametric intervals alongside the rank-based results above.
+
+### Multi-Method Summary
+
+All four estimators computed in R 4.6.2 [2] agree on a strong positive association between $T_C$ and $T_K$ at $\alpha = 0.01$ ($p < 0.001$): OLS regression ($R^2 = 0.9744$, adjusted $R^2 = 0.9739$, $F(1,43) = 1639.95$ [5]), Pearson's correlation ($r = 0.9871$, $95\%$ CI $[0.9766, 0.9930]$ [6]), Spearman's rank correlation ($\rho = 0.9873$ [7]), and Kendall's tie-adjusted correlation ($\tau_b = 0.9458$ [8]). Even with the marginal Shapiro–Wilk result on the residuals ($W = 0.9318$, $p = 0.0109$ [3]), both parametric and non-parametric tests point to the same conclusion.
 
 ## Discussion
 
@@ -111,12 +137,23 @@ The observed residual root mean square error ($\text{RMSE} = 0.0296\ \text{K}$) 
 
 ### Limitations
 
-All readings came from one machine over a brief sampling window, and ten transient readings above $62.0\ ^\circ\text{C}$ were excluded, so behavior under sustained high-power excursions remains untested. Ambient room temperature and background GPU activity (including *Arknights: Endfield*) were not actively controlled during sampling. We did not run formal normality checks on the residuals before fitting OLS.
+All readings came from one machine over a brief sampling window, and ten transient readings above $62.0\ ^\circ\text{C}$ were excluded, so behavior under sustained high-power excursions remains untested. Ambient room temperature and background GPU activity (including *Arknights: Endfield*) were not actively controlled during sampling. We report OLS alongside rank-based correlation tests rather than relying on post-hoc residual normality checks alone [3].
 
 ## Conclusion
 
-For these $n = 45$ steady-state readings, continuous Celsius GPU temperature ($T_C$) shows a statistically significant positive linear relationship with $0.1\ \text{K}$ quantized Kelvin ($T_K$) at $\alpha = 0.01$ ($\widehat{T}_K = 0.9886 \cdot T_C + 273.8471$, $R^2 = 0.9744$, $F(1,43) = 1639.95$, $p < 0.001$). Unexplained variance accounts for $2.56\%$ of total variation ($\text{RMSE} = 0.0296\ \text{K}$).
+For these $n = 45$ steady-state readings, $F(1,43) = 1639.95$ with $p < 0.001$; at $\alpha = 0.01$, we reject $H_0$ and conclude that the observed linear relationship is statistically significant ($\widehat{T}_K = 0.9886 \cdot T_C + 273.8471$, $R^2 = 0.9744$). However, statistical significance alone cannot establish a causal physical relationship between Celsius and Kelvin; further mechanistic physics research is required to confirm the underlying mechanism. Unexplained variance accounts for $2.56\%$ of total variation ($\text{RMSE} = 0.0296\ \text{K}$).
 
 ## Conflicts of Interest
 
 The authors declare no competing financial or institutional interests.
+
+## References
+
+1. Bureau International des Poids et Mesures (BIPM). *The International System of Units (SI)*, 9th ed. Sèvres: BIPM, 2019. (Defining the thermodynamic temperature conversion $T_K = T_C + 273.15$.)
+2. R Core Team. *R: A Language and Environment for Statistical Computing* (Version 4.6.2). Vienna, Austria: R Foundation for Statistical Computing.
+3. Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). *Biometrika*, 52(3/4), 591–611.
+4. IEEE Computer Society. *IEEE Standard for Floating-Point Arithmetic* (IEEE Std 754-2019). New York: IEEE, 2019.
+5. Fisher, R. A. (1925). *Statistical Methods for Research Workers*. Edinburgh: Oliver and Boyd.
+6. Pearson, K. (1895). Notes on regression and inheritance in the case of two parents. *Proceedings of the Royal Society of London*, 58, 240–242.
+7. Spearman, C. (1904). The proof and measurement of association between two things. *The American Journal of Psychology*, 15(1), 72–101.
+8. Kendall, M. G. (1938). A new measure of rank correlation. *Biometrika*, 30(1/2), 81–93.
