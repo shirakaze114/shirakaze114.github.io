@@ -6,6 +6,9 @@
     <time datetime='{{ .Date.Format "2006-01-02" }}'>
       {{ .Date.Format (default "2006-01-02" .Site.Params.dateFormat) }}
     </time>
+    {{- if .Site.Params.showReadingTime }}
+    &middot; {{ .ReadingTime }} min read
+    {{- end }}
   </i>
 </p>
 {{ end }}{{ end }}

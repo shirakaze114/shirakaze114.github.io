@@ -41,3 +41,4 @@ hasCJKLanguage = true
   title = "Ayami Blog"
   dateFormat = "2006-01-02"
   hideMadeWithLine = false
+  showReadingTime = true
