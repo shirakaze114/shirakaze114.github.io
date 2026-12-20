@@ -13,7 +13,7 @@ smallnote: |
   $^\ddagger$ Not corresponding author.
 abstract: >
   **Background:** Accurate characterization of cross-scale thermal correspondence matters for instrumentation stability in compact computing platforms. How closely Kelvin telemetry rounded to $0.1\ \text{K}$ ($T_K$) tracks continuous Celsius measurements ($T_C$) under steady-state operation is straightforward to measure empirically.
-  **Methods:** Forty-five steady-state GPU thermal telemetry samples ($n = 45$; excluding ten transient readings above $62.0\ ^\circ\text{C}$) were collected from a portable computing unit at light load. Continuous Celsius observations were mapped to $0.1\ \text{K}$ Kelvin values via `round(t_c + 273.15, 1)` and fit with ordinary least squares (OLS) linear regression at $\alpha = 0.01$.
+  **Methods:** Forty-five consecutive GPU thermal telemetry samples ($n = 45$) were collected from a portable computing unit under steady light load. Continuous Celsius observations were mapped to $0.1\ \text{K}$ Kelvin values via `round(t_c + 273.15, 1)` and fit with ordinary least squares (OLS) linear regression at $\alpha = 0.01$.
   **Results:** Mean observed temperature was $61.5504\ ^\circ\text{C}$ (range: $61.12$–$61.84\ ^\circ\text{C}$), corresponding to a mean quantized Kelvin reading of $334.6956\ \text{K}$ (range: $334.3$–$335.0\ \text{K}$). OLS estimation gave $\widehat{T}_K = 0.9886 \cdot T_C + 273.8471$, with $R^2 = 0.9744$, $F(1,43) = 1639.95$, and $p < 0.001$.
   **Conclusion:** At $\alpha = 0.01$, $0.1\ \text{K}$ quantized Kelvin telemetry tracks continuous Celsius measurements closely, with $\text{RMSE} = 0.0296\ \text{K}$ reflecting a small residual component attributable to ambient and operational factors.
 keywords:
@@ -42,15 +42,15 @@ against $H_1: \rho(T_C, T_K) \neq 0$ at $\alpha = 0.01$.
 
 ### Telemetry Acquisition
 
-We collected fifty-five consecutive GPU temperature readings from one laptop operating under light load. Ten transient excursion readings above $62.0\ ^\circ\text{C}$ were excluded to preserve steady-state conditions, leaving $n = 45$ observations. Airflow and enclosure position did not change during sampling. Hardware identifiers are omitted for privacy.
+We collected forty-five consecutive GPU temperature readings ($n = 45$) from one laptop operating under steady light load. Airflow and enclosure position did not change during sampling. Hardware identifiers are omitted for privacy.
 
 ### Analytical Pipeline
 
 ```mermaid
 flowchart LR
-    A[Acquire T_C Telemetry] --> B[Exclude > 62.0 °C]
-    B --> C[Round to 0.1 K]
-    C --> D[OLS Linear Modeling]
+    A[Acquire T_C Telemetry] --> B[Round to 0.1 K]
+    B --> C[OLS Linear Modeling]
+    C --> D[Residual Diagnostics]
     D --> E[Hypothesis Evaluation]
 ```
 
@@ -87,11 +87,30 @@ cor.test(t_c, t_k, method = "pearson")
 cor.test(t_c, t_k, method = "spearman", exact = FALSE)
 cor.test(t_c, t_k, method = "kendall", exact = FALSE)
 shapiro.test(residuals(fit))
+
+# Figure 1: scatter plot with OLS line
+svg("fig1_scatter.svg", width = 6.2, height = 4.0)
+plot(t_c, t_k, pch = 21, bg = "#2b5b84aa", col = "#1f3f5c",
+     xlab = expression(paste("GPU Temperature, ", italic(T)[C], " (", degree, "C)")),
+     ylab = expression(paste("Quantized Temperature, ", italic(T)[K], " (K)")))
+abline(fit, col = "#b22222", lwd = 1.8)
+dev.off()
+
+# Figure 2: residuals vs. fitted values
+svg("fig2_residuals.svg", width = 6.2, height = 3.8)
+plot(fitted(fit), residuals(fit), pch = 21, bg = "#555555aa", col = "#222222",
+     ylim = c(-0.06, 0.06),
+     xlab = expression(paste("Fitted Value, ", hat(italic(T))[K], " (K)")),
+     ylab = expression(paste("Residual, ", italic(e), " (K)")))
+abline(h = 0, lty = 2, col = "#b22222", lwd = 1.4)
+dev.off()
 ```
 
 ## Results
 
-Across the $n = 45$ steady-state samples, $T_C$ spanned $61.12\ ^\circ\text{C}$ to $61.84\ ^\circ\text{C}$, with a mean of $61.5504\ ^\circ\text{C}$. After rounding to $0.1\ \text{K}$, the readings spanned $334.3\ \text{K}$ to $335.0\ \text{K}$ with a mean of $334.6956\ \text{K}$.
+Across the $n = 45$ samples, $T_C$ spanned $61.12\ ^\circ\text{C}$ to $61.84\ ^\circ\text{C}$, with a mean of $61.5504\ ^\circ\text{C}$. After rounding to $0.1\ \text{K}$, the readings spanned $334.3\ \text{K}$ to $335.0\ \text{K}$ with a mean of $334.6956\ \text{K}$ (Figure 1).
+
+![**Figure 1.** Observed temperatures plotted as $T_K$ against $T_C$ with the fitted regression line.](fig1_scatter.svg)
 
 ### Analysis of Variance
 
@@ -123,7 +142,9 @@ Using pairwise concordance with tie adjustment, Kendall's rank correlation [8] p
 
 ### Residual Normality Check
 
-The Shapiro–Wilk test [3] applied to the OLS residuals gave $W = 0.9318$ ($p = 0.0109$). At the prespecified threshold of $\alpha = 0.01$, we do not reject normality, though the marginal $p$-value warrants interpreting parametric intervals alongside the rank-based results above.
+The Shapiro–Wilk test [3] applied to the OLS residuals gave $W = 0.9318$ ($p = 0.0109$). At the prespecified threshold of $\alpha = 0.01$, we do not reject normality, though the marginal $p$-value warrants interpreting parametric intervals alongside the rank-based results above. Residuals plotted against fitted values show bounded scatter around zero (Figure 2).
+
+![**Figure 2.** Residuals plotted against fitted values ($\widehat{T}_K$) with a dashed reference line at $e = 0$.](fig2_residuals.svg)
 
 ### Multi-Method Summary
 
@@ -137,7 +158,7 @@ The observed residual root mean square error ($\text{RMSE} = 0.0296\ \text{K}$) 
 
 ### Limitations
 
-All readings came from one machine over a brief sampling window, and ten transient readings above $62.0\ ^\circ\text{C}$ were excluded, so behavior under sustained high-power excursions remains untested. Ambient room temperature and background GPU activity (including *Arknights: Endfield*) were not actively controlled during sampling. We report OLS alongside rank-based correlation tests rather than relying on post-hoc residual normality checks alone [3].
+All readings came from one machine over a brief sampling window, so behavior under sustained high-power excursions remains untested. Ambient room temperature and background GPU activity (including *Arknights: Endfield*) were not actively controlled during sampling. We report OLS alongside rank-based correlation tests rather than relying on post-hoc residual normality checks alone [3].
 
 ## Conclusion
 

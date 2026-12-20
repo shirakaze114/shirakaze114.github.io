@@ -1,0 +1,8 @@
+{{- $src := .Destination | safeURL -}}
+{{- $caption := .Text -}}
+<figure>
+  <img src="{{ $src }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }}>
+  {{- with $caption }}
+  <figcaption>{{ . | safeHTML }}</figcaption>
+  {{- end }}
+</figure>
