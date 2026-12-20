@@ -9,9 +9,8 @@
   <table>
     <thead>
       <tr>
-        <th style="width: 115px;">Date</th>
+        <th style="width: 120px;">Date</th>
         <th>Title</th>
-        <th>Tags</th>
       </tr>
     </thead>
     <tbody>
@@ -23,29 +22,13 @@
           </time>
         </td>
         <td><a href="{{ .RelPermalink }}">{{ .Title }}</a></td>
-        <td>
-          {{ with .Params.tags }}
-            {{ range $i, $t := . }}{{ if $i }}, {{ end }}<a href="{{ "tags/" | relURL }}{{ $t | urlize }}/">#{{ $t }}</a>{{ end }}
-          {{ else }}
-            —
-          {{ end }}
-        </td>
       </tr>
       {{ else }}
       <tr>
-        <td colspan="3">No posts yet</td>
+        <td colspan="2">No posts yet</td>
       </tr>
       {{ end }}
     </tbody>
   </table>
-  {{ if not .Data.Singular }}
-  <small>
-    <div>
-      {{ range .Site.Taxonomies.tags }}
-      <a href="{{ .Page.RelPermalink }}">#{{ .Page.Title }}</a>&nbsp;
-      {{ end }}
-    </div>
-  </small>
-  {{ end }}
 </content>
 {{ end }}
