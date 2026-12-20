@@ -1,0 +1,7 @@
+<a href="{{ "" | relURL }}" class="title">
+  <h2>{{ .Site.Title }}</h2>
+</a>
+<nav>
+  {{- partial "nav.html" . -}}
+  <a href="#" id="theme-toggle" role="button" aria-label="Toggle dark/light mode">[Dark]</a>
+</nav>

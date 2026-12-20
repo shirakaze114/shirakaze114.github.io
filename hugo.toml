@@ -1,18 +1,30 @@
 baseURL = "https://blog.shira-aya.top/"
-enableGitInfo = false
+locale = "zh-CN"
+title = "Ayami Blog"
+theme = "hugo-bearblog"
 enableRobotsTXT = true
 hasCJKLanguage = true
-locale = "zh-CN"
-rssLimit = 10
-theme = "hugo-texify3"
-title = "Ayami Blog"
 
-[pagination]
-  pagerSize = 10
+[permalinks]
+  posts = "/posts/:slug/"
 
-[taxonomies]
-  tags = "tags"
-  categories = "categories"
+[menu]
+  [[menu.main]]
+    name = "Home"
+    url = "/"
+    weight = 1
+  [[menu.main]]
+    name = "Posts"
+    url = "/posts/"
+    weight = 2
+  [[menu.main]]
+    name = "About"
+    url = "/about/"
+    weight = 3
+  [[menu.main]]
+    name = "RSS"
+    url = "/index.xml"
+    weight = 4
 
 [markup]
   [markup.goldmark]
@@ -26,35 +38,7 @@ title = "Ayami Blog"
           inline = [['\(', '\)'], ['$', '$']]
 
 [params]
+  description = "Ayami's personal essays & notes"
   title = "Ayami Blog"
-  author = "Ayami"
-  description = "Personal essays & notes"
-  footnote = """
-  Powered by <a class="link" href="https://gohugo.io" target="_blank" rel="noopener">Hugo</a> |
-  Theme <a class="link" href="https://github.com/michaelneuper/hugo-texify3" target="_blank" rel="noopener">TeXify3</a>
-  """
-  customCSS = []
-  customJS = []
   dateFormat = "2006-01-02"
-  emphasisWithDots = false
-  toc = true
-  rootFontSize = "105%"
-  math = true
-  enableDuckDuckGoSearchBox = false
-  numberedSubtitles = false
-
-  [params.buymeacoffee]
-    code = ""
-
-  [params.commentEngine]
-    code = ""
-
-  [params.sharingbuttons]
-    facebook = false
-    twitter = false
-    email = true
-    linkedin = false
-    reddit = false
-    whatsapp = false
-    hackernews = false
-    telegram = false
+  hideMadeWithLine = false
