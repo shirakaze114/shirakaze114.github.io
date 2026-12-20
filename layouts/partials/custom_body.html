@@ -14,6 +14,7 @@
       document.documentElement.setAttribute("data-theme", next);
       localStorage.setItem("theme", next);
       updateLabel();
+      if (window.__renderMermaid) window.__renderMermaid(next);
     });
   })();
 </script>
@@ -28,3 +29,25 @@
     ],
     throwOnError: false
   });"></script>
+{{- if .Page.Store.Get "hasMermaid" }}
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  const blocks = [...document.querySelectorAll("pre.mermaid")].map((el) => ({
+    el,
+    src: el.textContent,
+  }));
+  window.__renderMermaid = async function (theme) {
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: theme === "dark" ? "dark" : "neutral",
+    });
+    for (const b of blocks) {
+      b.el.removeAttribute("data-processed");
+      b.el.textContent = b.src;
+    }
+    await mermaid.run({ querySelector: "pre.mermaid" });
+  };
+  const initial = document.documentElement.getAttribute("data-theme") || "light";
+  window.__renderMermaid(initial);
+</script>
+{{- end }}
