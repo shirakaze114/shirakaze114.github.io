@@ -2,26 +2,30 @@
 <content>
   {{ with .Content }}
   <div>{{ . }}</div>
-  <hr>
   {{ end }}
-  <ul class="blog-posts">
-    {{ range where .Site.RegularPages "Section" "posts" }}
-    <li>
-      <span>
-        <i>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 120px;">Date</th>
+        <th>Title</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{ range where .Site.RegularPages "Section" "posts" }}
+      <tr>
+        <td>
           <time datetime='{{ .Date.Format "2006-01-02" }}'>
             {{ .Date.Format (default "2006-01-02" .Site.Params.dateFormat) }}
           </time>
-        </i>
-      </span>
-      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-    </li>
-    {{ else }}
-    <li>
-      No posts yet
-    </li>
-    {{ end }}
-  </ul>
-  <hr>
+        </td>
+        <td><a href="{{ .RelPermalink }}">{{ .Title }}</a></td>
+      </tr>
+      {{ else }}
+      <tr>
+        <td colspan="2">No posts yet</td>
+      </tr>
+      {{ end }}
+    </tbody>
+  </table>
 </content>
 {{ end }}
