@@ -3,32 +3,46 @@
   {{ if .Data.Singular }}
   <h3 style="margin-bottom:0">Filtering for "{{ .Title }}"</h3>
   <small>
-    <a href="{{ "blog" | relURL }}">Remove filter</a>
+    <a href="{{ "posts" | relURL }}">Remove filter</a>
   </small>
   {{ end }}
-  <ul class="blog-posts">
-    {{ range .Pages }}
-    <li>
-      <span>
-        <i>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 115px;">Date</th>
+        <th>Title</th>
+        <th>Tags</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{ range .Pages }}
+      <tr>
+        <td>
           <time datetime='{{ .Date.Format "2006-01-02" }}'>
-            {{ .Date.Format (default "02 Jan, 2006" .Site.Params.dateFormat) }}
+            {{ .Date.Format (default "2006-01-02" .Site.Params.dateFormat) }}
           </time>
-        </i>
-      </span>
-      <a href="{{ .Permalink }}">{{ .Title }}</a>
-    </li>
-    {{ else }}
-    <li>
-      No posts yet
-    </li>
-    {{ end }}
-  </ul>
+        </td>
+        <td><a href="{{ .RelPermalink }}">{{ .Title }}</a></td>
+        <td>
+          {{ with .Params.tags }}
+            {{ range $i, $t := . }}{{ if $i }}, {{ end }}<a href="{{ "tags/" | relURL }}{{ $t | urlize }}/">#{{ $t }}</a>{{ end }}
+          {{ else }}
+            —
+          {{ end }}
+        </td>
+      </tr>
+      {{ else }}
+      <tr>
+        <td colspan="3">No posts yet</td>
+      </tr>
+      {{ end }}
+    </tbody>
+  </table>
   {{ if not .Data.Singular }}
   <small>
     <div>
       {{ range .Site.Taxonomies.tags }}
-      <a href="{{ .Page.Permalink }}">#{{ .Page.Title }}</a>&nbsp;
+      <a href="{{ .Page.RelPermalink }}">#{{ .Page.Title }}</a>&nbsp;
       {{ end }}
     </div>
   </small>
