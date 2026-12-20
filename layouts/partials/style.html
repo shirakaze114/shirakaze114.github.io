@@ -152,10 +152,15 @@
     max-width: 100%;
   }
 
-  code {
+  :not(pre) > code {
     font-family: "Cascadia Mono", "Consolas", "SFMono-Regular", Menlo, ui-monospace, monospace;
-    padding: 2px;
+    padding: 2px 4px;
     border-radius: 3px;
+  }
+
+  pre code {
+    font-family: "Cascadia Mono", "Consolas", "SFMono-Regular", Menlo, ui-monospace, monospace;
+    padding: 0;
   }
 
   blockquote {
@@ -202,31 +207,13 @@
     box-sizing: border-box;
   }
 
-  /* Keep three-line table borders out of Chroma line-number tables */
-  .highlight table.lntable {
-    border: 0;
-    margin: 0;
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  .highlight table.lntable td {
-    border: 0;
-    padding: 0;
-    vertical-align: top;
-  }
-
-  .highlight table.lntable td.lntd:first-child {
-    width: 1%;
-    user-select: none;
-    border-right: 1px solid rgba(128, 128, 128, 0.22);
-    opacity: 0.6;
-  }
-
-  .highlight table.lntable td.lntd:first-child pre {
-    padding-right: 0.65em;
-    padding-left: 0.65em;
+  .highlight .ln {
+    display: inline-block;
+    min-width: 2ch;
+    margin-right: 1em;
     text-align: right;
+    opacity: 0.5;
+    user-select: none;
   }
 
   /* blog post list */

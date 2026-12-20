@@ -38,7 +38,7 @@ hasCJKLanguage = true
   [markup.highlight]
     noClasses = false
     lineNos = true
-    lineNumbersInTable = true
+    lineNumbersInTable = false
     tabWidth = 2
 
 [params]
