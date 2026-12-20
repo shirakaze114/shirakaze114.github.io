@@ -18,6 +18,36 @@
     });
   })();
 </script>
+<script>
+  (function () {
+    var copyIcon = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    var checkIcon = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+    document.querySelectorAll(".highlight").forEach(function (block) {
+      var code = block.querySelector("code");
+      if (!code) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy-btn";
+      btn.innerHTML = copyIcon + "<span>Copy</span>";
+      btn.addEventListener("click", function () {
+        var clone = code.cloneNode(true);
+        clone.querySelectorAll(".ln, .lnt").forEach(function (el) { el.remove(); });
+        var text = clone.textContent.replace(/\n$/, "");
+        navigator.clipboard.writeText(text).then(function () {
+          btn.innerHTML = checkIcon + "<span>Copied</span>";
+          setTimeout(function () {
+            btn.innerHTML = copyIcon + "<span>Copy</span>";
+          }, 1500);
+        });
+      });
+      var wrap = document.createElement("div");
+      wrap.className = "code-wrap";
+      block.parentNode.insertBefore(wrap, block);
+      wrap.appendChild(block);
+      wrap.appendChild(btn);
+    });
+  })();
+</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
   onload="renderMathInElement(document.body, {

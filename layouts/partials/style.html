@@ -214,15 +214,54 @@
     width: auto !important;
   }
 
+  .code-wrap {
+    position: relative;
+    margin-block-start: 1em;
+    margin-block-end: 1em;
+  }
+
   .highlight,
   .code {
     border-radius: 4px;
     border: 1px solid rgba(128, 128, 128, 0.28);
-    margin-block-start: 1em;
-    margin-block-end: 1em;
+    margin: 0;
     overflow-x: auto;
     font-size: 0.88em;
     line-height: 1.5;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.2;
+    color: var(--text-color);
+    background: var(--background-color);
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 3px;
+    opacity: 0.72;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  .copy-btn:hover {
+    opacity: 1;
+  }
+
+  .copy-btn svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .highlight pre,
