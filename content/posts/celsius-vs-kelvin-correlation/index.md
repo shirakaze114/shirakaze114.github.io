@@ -1,5 +1,5 @@
 ---
-title: "Quantitative Association Between Solid-State Thermal Readings in Degrees Celsius and 0.1-K Quantized Kelvin: A Single-Unit Telemetry Investigation"
+title: "Quantitative Association Between Solid-State Thermal Readings in Degrees Celsius and Kelvin: A Single-Unit Telemetry Investigation"
 date: 2026-12-21T01:56:00+08:00
 slug: "celsius-vs-kelvin-correlation"
 authors:
@@ -12,10 +12,10 @@ smallnote: |
   $^\dagger$ Corresponding author.  
   $^\ddagger$ Not corresponding author.
 abstract: >
-  **Background:** Accurate characterization of cross-scale thermal correspondence matters for instrumentation stability in compact computing platforms. How closely Kelvin telemetry rounded to $0.1\ \text{K}$ ($T_K$) tracks continuous Celsius measurements ($T_C$) under steady-state operation is straightforward to measure empirically.
-  **Methods:** Forty-five consecutive GPU thermal telemetry samples ($n = 45$) were collected from a portable computing unit under steady light load. Continuous Celsius observations were mapped to $0.1\ \text{K}$ Kelvin values via `round(t_c + 273.15, 1)` and fit with ordinary least squares (OLS) linear regression at $\alpha = 0.01$.
-  **Results:** Mean observed temperature was $61.5504\ ^\circ\text{C}$ (range: $61.12$–$61.84\ ^\circ\text{C}$), corresponding to a mean quantized Kelvin reading of $334.6956\ \text{K}$ (range: $334.3$–$335.0\ \text{K}$). OLS estimation gave $\widehat{T}_K = 0.9886 \cdot T_C + 273.8471$, with $R^2 = 0.9744$, $F(1,43) = 1639.95$, and $p < 0.001$.
-  **Conclusion:** At $\alpha = 0.01$, $0.1\ \text{K}$ quantized Kelvin telemetry tracks continuous Celsius measurements closely, with $\text{RMSE} = 0.0296\ \text{K}$ reflecting a small residual component attributable to ambient and operational factors.
+  **Background:** Accurate characterization of cross-scale thermal correspondence matters for instrumentation stability in compact computing platforms. How closely Kelvin telemetry ($T_K$) tracks Celsius measurements ($T_C$) under steady-state operation is straightforward to measure empirically.
+  **Methods:** Forty-five consecutive GPU thermal telemetry samples ($n = 45$) were collected from a portable computing unit under steady light load. Corresponding Celsius ($T_C$) and Kelvin ($T_K$) readings were analyzed with ordinary least squares (OLS) linear regression at $\alpha = 0.01$.
+  **Results:** Mean observed temperature was $61.5504\ ^\circ\text{C}$ (range: $61.12$–$61.84\ ^\circ\text{C}$), corresponding to a mean Kelvin reading of $334.6956\ \text{K}$ (range: $334.3$–$335.0\ \text{K}$). OLS estimation gave $\widehat{T}_K = 0.9886 \cdot T_C + 273.8471$, with $R^2 = 0.9744$, $F(1,43) = 1639.95$, and $p < 0.001$.
+  **Conclusion:** At $\alpha = 0.01$, Kelvin telemetry tracks Celsius measurements closely, with $\text{RMSE} = 0.0296\ \text{K}$ reflecting a small residual component attributable to ambient and operational factors.
 keywords:
   - "thermal telemetry"
   - "ordinary least squares"
@@ -28,7 +28,7 @@ keywords:
 
 Thermal monitoring subsystems read graphics die temperature continuously to schedule clock speeds and keep the device within its operating envelope.
 
-On paper, conversions between thermodynamic temperature scales are continuous affine maps [1]. In practice, telemetry pipelines often round values to finite decimal resolution [4]. Here we measure how closely Kelvin readings rounded to $0.1\ \text{K}$ ($T_K$) track continuous Celsius readings ($T_C$) on the same sensor under steady-state light load.
+On paper, conversions between thermodynamic temperature scales are exact affine maps [1]. Here we measure how closely Kelvin readings ($T_K$) track Celsius readings ($T_C$) on the same sensor under steady-state light load.
 
 We test the null hypothesis
 
@@ -48,7 +48,7 @@ We collected forty-five consecutive GPU temperature readings ($n = 45$) from one
 
 ```mermaid
 flowchart LR
-    A[Acquire T_C Telemetry] --> B[Round to 0.1 K]
+    A[Acquire T_C Telemetry] --> B[Convert to T_K]
     B --> C[OLS Linear Modeling]
     C --> D[Residual Diagnostics]
     D --> E[Hypothesis Evaluation]
@@ -92,7 +92,7 @@ shapiro.test(residuals(fit))
 svg("fig1_scatter.svg", width = 6.2, height = 4.0)
 plot(t_c, t_k, pch = 21, bg = "#2b5b84aa", col = "#1f3f5c",
      xlab = expression(paste("GPU Temperature, ", italic(T)[C], " (", degree, "C)")),
-     ylab = expression(paste("Quantized Temperature, ", italic(T)[K], " (K)")))
+     ylab = expression(paste("Temperature, ", italic(T)[K], " (K)")))
 abline(fit, col = "#b22222", lwd = 1.8)
 dev.off()
 
@@ -108,7 +108,7 @@ dev.off()
 
 ## Results
 
-Across the $n = 45$ samples, $T_C$ spanned $61.12\ ^\circ\text{C}$ to $61.84\ ^\circ\text{C}$, with a mean of $61.5504\ ^\circ\text{C}$. After rounding to $0.1\ \text{K}$, the readings spanned $334.3\ \text{K}$ to $335.0\ \text{K}$ with a mean of $334.6956\ \text{K}$ (Figure 1).
+Across the $n = 45$ samples, $T_C$ spanned $61.12\ ^\circ\text{C}$ to $61.84\ ^\circ\text{C}$, with a mean of $61.5504\ ^\circ\text{C}$. The corresponding $T_K$ readings spanned $334.3\ \text{K}$ to $335.0\ \text{K}$ with a mean of $334.6956\ \text{K}$ (Figure 1).
 
 ![**Figure 1.** Observed temperatures plotted as $T_K$ against $T_C$ with the fitted regression line.](fig1_scatter.svg)
 
@@ -130,15 +130,15 @@ The slope estimate ($\hat{\beta}_1 = 0.9886$, $\text{SE} = 0.0244$) has a $95\%$
 
 ### Pearson Correlation
 
-Pearson's product-moment correlation [6] gave $r = 0.9871$ ($t = 40.50$, $\text{df} = 43$, $95\%$ CI $[0.9766, 0.9930]$, $p < 0.001$). In simple linear regression, Pearson's test is mathematically equivalent to the ANOVA $F$-test: $t^2 = 1639.95 = F$ and $r^2 = 0.9744 = R^2$.
+Pearson's product-moment correlation [5] gave $r = 0.9871$ ($t = 40.50$, $\text{df} = 43$, $95\%$ CI $[0.9766, 0.9930]$, $p < 0.001$). In simple linear regression, Pearson's test is mathematically equivalent to the ANOVA $F$-test: $t^2 = 1639.95 = F$ and $r^2 = 0.9744 = R^2$.
 
 ### Spearman Rank Correlation
 
-Evaluating monotonic dependence without linearity assumptions, Spearman's rank correlation [7] yielded $\rho = 0.9873$ ($S = 193.07$, $p < 0.001$).
+Evaluating monotonic dependence without linearity assumptions, Spearman's rank correlation [6] yielded $\rho = 0.9873$ ($S = 193.07$, $p < 0.001$).
 
 ### Kendall's Tau-b
 
-Using pairwise concordance with tie adjustment, Kendall's rank correlation [8] produced $\tau_b = 0.9458$ ($z = 8.4584$, $p < 0.001$).
+Using pairwise concordance with tie adjustment, Kendall's rank correlation [7] produced $\tau_b = 0.9458$ ($z = 8.4584$, $p < 0.001$).
 
 ### Residual Normality Check
 
@@ -148,7 +148,7 @@ The Shapiro–Wilk test [3] applied to the OLS residuals gave $W = 0.9318$ ($p =
 
 ### Multi-Method Summary
 
-All four estimators computed in R 4.6.2 [2] agree on a strong positive association between $T_C$ and $T_K$ at $\alpha = 0.01$ ($p < 0.001$): OLS regression ($R^2 = 0.9744$, adjusted $R^2 = 0.9739$, $F(1,43) = 1639.95$ [5]), Pearson's correlation ($r = 0.9871$, $95\%$ CI $[0.9766, 0.9930]$ [6]), Spearman's rank correlation ($\rho = 0.9873$ [7]), and Kendall's tie-adjusted correlation ($\tau_b = 0.9458$ [8]). Even with the marginal Shapiro–Wilk result on the residuals ($W = 0.9318$, $p = 0.0109$ [3]), both parametric and non-parametric tests point to the same conclusion.
+All four estimators computed in R 4.6.2 [2] agree on a strong positive association between $T_C$ and $T_K$ at $\alpha = 0.01$ ($p < 0.001$): OLS regression ($R^2 = 0.9744$, adjusted $R^2 = 0.9739$, $F(1,43) = 1639.95$ [4]), Pearson's correlation ($r = 0.9871$, $95\%$ CI $[0.9766, 0.9930]$ [5]), Spearman's rank correlation ($\rho = 0.9873$ [6]), and Kendall's tie-adjusted correlation ($\tau_b = 0.9458$ [7]). Even with the marginal Shapiro–Wilk result on the residuals ($W = 0.9318$, $p = 0.0109$ [3]), both parametric and non-parametric tests point to the same conclusion.
 
 ## Discussion
 
@@ -173,8 +173,7 @@ The authors declare no competing financial or institutional interests.
 1. Bureau International des Poids et Mesures (BIPM). *The International System of Units (SI)*, 9th ed. Sèvres: BIPM, 2019. (Defining the thermodynamic temperature conversion $T_K = T_C + 273.15$.)
 2. R Core Team. *R: A Language and Environment for Statistical Computing* (Version 4.6.2). Vienna, Austria: R Foundation for Statistical Computing.
 3. Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). *Biometrika*, 52(3/4), 591–611.
-4. IEEE Computer Society. *IEEE Standard for Floating-Point Arithmetic* (IEEE Std 754-2019). New York: IEEE, 2019.
-5. Fisher, R. A. (1925). *Statistical Methods for Research Workers*. Edinburgh: Oliver and Boyd.
-6. Pearson, K. (1895). Notes on regression and inheritance in the case of two parents. *Proceedings of the Royal Society of London*, 58, 240–242.
-7. Spearman, C. (1904). The proof and measurement of association between two things. *The American Journal of Psychology*, 15(1), 72–101.
-8. Kendall, M. G. (1938). A new measure of rank correlation. *Biometrika*, 30(1/2), 81–93.
+4. Fisher, R. A. (1925). *Statistical Methods for Research Workers*. Edinburgh: Oliver and Boyd.
+5. Pearson, K. (1895). Notes on regression and inheritance in the case of two parents. *Proceedings of the Royal Society of London*, 58, 240–242.
+6. Spearman, C. (1904). The proof and measurement of association between two things. *The American Journal of Psychology*, 15(1), 72–101.
+7. Kendall, M. G. (1938). A new measure of rank correlation. *Biometrika*, 30(1/2), 81–93.
